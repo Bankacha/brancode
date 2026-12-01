@@ -2,7 +2,7 @@
 
 Jedno mesto za sitnice koje su pregledi koda našli, a nisu popravljene pre puštanja, i za stvari koje čekaju odluku ili proveru u radnji. Kad se nešto sredi, briše se odavde (istorija ostaje u git-u). Svako novo puštanje dopisuje svoje repove ovde, ne samo u izveštaj.
 
-Stanje: 21.11.2026, posle 0.16.2 (e-Faktura: jedan PDF za štampu, bez strana specifikacije, i bez njene poslednje strane sa QR kodom). Ostale su sitnice iz pregleda 0.12.2–0.16.0 i ono što čeka tebe ili proveru u radnji. Prvo idu koraci za e-Fakturu, redom.
+Stanje: 1.12.2026, posle 0.16.3 (liflet: čita i novi format iz decembra, po nazivima kolona). Ostale su sitnice iz pregleda 0.12.2–0.16.3 i ono što čeka tebe ili proveru u radnji. Prvo idu koraci za e-Fakturu, redom.
 
 ## Sitnice iz pregleda 0.12.2 (za sledeće sređivanje)
 
@@ -27,6 +27,11 @@ Stanje: 21.11.2026, posle 0.16.2 (e-Faktura: jedan PDF za štampu, bez strana sp
 - Kad se šalje više od 50 faktura, stižu dva mejla sa istim nazivom priloga („Prihvaćene fakture – datum.pdf“), jer se delovi numerišu samo unutar jednog zahteva. Starije su u prvom mejlu.
 - Ako se veza telefona prekine dok server još šalje (zaključan telefon usred slanja 50 faktura), aplikacija javi „Nema veze“, a mejl ipak ode. Ponovno slanje odmah posle toga može da pošalje iste fakture još jednom. Posle osvežavanja liste stanje je tačno.
 
+## Sitnice iz pregleda 0.16.3 (za sledeće sređivanje)
+
+1. Uvoz lifleta nalazi kolone po prvom tekstu na strani koji počinje sa „EAN“, „Naziv“ ili „Finalna“. Kad bi iznad tabele stajao red koji počinje jednom od tih reči (npr. „Naziv akcije: …“), kolone bi bile pogrešno određene i uvoz ne bi našao artikle. U oktobarskom i decembarskom lifletu toga nema.
+2. Red sa barkodom, a bez cene u koloni „Finalna cena na lifletu“ (prazna ćelija), uvoz tiho preskače i ne kaže koliko je takvih redova bilo. Tako je bilo i pre 0.16.3.
+
 ## Treba tvoja odluka, podešavanje ili provera u radnji
 
 **e-Faktura, redom.** Urađeno (21.11.): tabele u bazi, `EFAKTURA_SECRET`, `EFAKTURA_USERS`, isključena registracija, proba u probnom režimu, pravi SEF (`SEF_ENV`) i poređenje liste sa SEF-om. Ostaje:
@@ -37,6 +42,7 @@ Stanje: 21.11.2026, posle 0.16.2 (e-Faktura: jedan PDF za štampu, bez strana sp
 - **Podsetnik, dogovoreno:** dvostepena prijava (2FA) bar za naloge koji vide e-Fakturu (oni iz `EFAKTURA_USERS`), jer ti nalozi mogu da prihvataju fakture na SEF-u.
 
 
+- **Decembarski liflet (od 0.16.3, odmah):** uvezi „Jutro liflet Dec 2026“. Treba da nađe 78 artikala, period 25.11.–31.12.2026, a „450 ML FAIRY NAR & CRVENA POMORANDZA“ sa punim nazivom. Akcija je počela 25.11., pa uvoz odmah upisuje akcijske cene u bazu. Ako uvoz javi da nema kolona „EAN“, „Naziv artikla“ i „Finalna cena na lifletu“, promenjen je naziv neke od te tri kolone: pošalji mi PDF.
 - **Lifletske cene se nisu vratile posle isteka akcije** (prijavljeno 10.11.): još nije istraženo. Treba prijava u aplikaciju u pregledaču u Claude-u, da se pročita `promo_leaflets` (`prices_restored_at`, `restore_result` po artiklu), i odgovor: da li su stizali mejlovi „Akcija ističe sutra/danas“ i „Redovne cene vraćene“, koji liflet i koji artikal. Mogući uzroci: liflet uvezen pre 0.11.0 ili ponovo uvezen posle njega dok su u bazi već bile akcijske cene (tada „redovna“ cena jeste akcijska), ili jutarnja provera ne radi (sledeća tačka).
 - **Prvo jutro jutarnje provere:** `CRON_SECRET` i `SUPABASE_SERVICE_ROLE_KEY` su dodati u Vercel. Ostaje da se vidi da je provera radila: Vercel → projekat → **Logs** (putanja `/api/promo-check`, oko 6 h) bez greške, ili Settings → Cron Jobs → **Run**. Ako piše da nema ključa za bazu, ključ nije dobro unet.
 - **Dupli zapisi lifleta u bazi:** pogledaj u Supabase (Table Editor → `promo_leaflets`) da li već postoji zapis sa pogrešnim datumima i obriši ga. Od 0.13.0 uvoz sam pita da li je liflet isti sa ispravljenim datumima, pa novi duplikati ne nastaju. Dugme za brisanje za sada ne treba (odluka od 29.10.).
